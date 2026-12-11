@@ -129,7 +129,6 @@ export class SynfulEngine {
     }
 
     await readyPromise;
-    this.state.audioStarted = true;
 
     // Auto-load initial bundle: cello + clarinet (user preference)
     await this.ensureInstruments([...INITIAL_INSTRUMENTS]);
@@ -145,6 +144,7 @@ export class SynfulEngine {
     this.sendMidi(0xb0, 11, 100);
     this.sendMidi(0xb1, 11, 100);
 
+    this.state.audioStarted = true;
     this.state.loadingStatus = `Ready (${this.state.loadedInstrs.size} instruments loaded: cello, clarinet)`;
     this.emit();
   }

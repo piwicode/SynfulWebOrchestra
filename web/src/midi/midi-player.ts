@@ -132,6 +132,15 @@ export class MidiFilePlayer {
   }
 
   private startPlayback() {
+    // Trim long leading silence (> 0.25s) before the first NoteOn while keeping setup CCs/Program Changes at t=0
+    const firstNote = this.events.find((e) => (e.status & 0xf0) === 0x90 && e.d2 > 0);
+    if (firstNote && firstNote.timeSec > 0.25) {
+      const shift = firstNote.timeSec - 0.1;
+      for (const ev of this.events) {
+        ev.timeSec = Math.max(0, ev.timeSec - shift);
+      }
+    }
+
     this.evIdx = 0;
     this.playing = true;
     this.startPerfMs = performance.now();

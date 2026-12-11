@@ -1,4 +1,5 @@
 // AudioWorkletProcessor hosting SynfulOrchestra single-threaded WASM + SIMD128
+import './worklet-polyfills.js';
 import createSynfulModule from '/wasm/synful_wasm.mjs';
 
 const GUI_MAPPED_SLOTS = [161, 162, 163, 164, 165, 166, 167, 168, 169, 170];
@@ -41,7 +42,12 @@ class SynfulWorkletProcessor extends AudioWorkletProcessor {
   async initWasm(wasmBinary) {
     try {
       this.mod = await createSynfulModule({
-        wasmBinary,
+        instantiateWasm: (imports, receiveInstance) => {
+          WebAssembly.instantiate(wasmBinary, imports)
+            .then((result) => receiveInstance(result.instance, result.module))
+            .catch((err) => this.port.postMessage({ type: 'error', message: String(err) }));
+          return {};
+        },
         print: () => {},
         printErr: () => {},
       });
