@@ -1,4 +1,4 @@
-import{S as T,M as N,m as k,W as D,a as F,P as i}from"./VirtualKeyboard-BSgmyOuo.js";const o=new T,Y=new D(o),_=new N(o);window.__synfulEngine=o;window.__synfulMidiPlayer=_;k(document.getElementById("topbar"),o,Y,_,{activePage:"modern"});const $=["cello","clarinet","violin","viola","bass","flute","oboe","enghorn","bassoon","horn","hornb","trumpet","trombone"],H=document.getElementById("synful-modern-app");H.innerHTML=`
+import{S as T,M as N,m as k,W as D,a as F,P as i}from"./VirtualKeyboard-B_FIwjm3.js";const o=new T,Y=new D(o),_=new N(o);window.__synfulEngine=o;window.__synfulMidiPlayer=_;k(document.getElementById("topbar"),o,Y,_,{activePage:"modern"});const $=["cello","clarinet","violin","viola","bass","flute","oboe","enghorn","bassoon","horn","hornb","trumpet","trombone"],H=document.getElementById("synful-modern-app");H.innerHTML=`
   <aside class="mod-card">
     <div class="mod-card-header">
       <h2 class="mod-card-title">16-Channel Rack</h2>
