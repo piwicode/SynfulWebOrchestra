@@ -1,0 +1,4 @@
+[submodule "SynfulOrchestra"]
+	path = SynfulOrchestra
+	url = https://github.com/EricLindemann01/SynfulOrchestra.git
+	branch = master

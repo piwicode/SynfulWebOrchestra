@@ -1,0 +1,86 @@
+{
+  "version": 4,
+  "configurePresets": [
+    {
+      "name": "native",
+      "displayName": "Native Release (g++ + Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/native",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "SYNFUL_BUILD_TESTS": "ON",
+        "SYNFUL_BUILD_CLI": "ON"
+      }
+    },
+    {
+      "name": "native-asan",
+      "displayName": "Native Debug + ASan/UBSan (g++ + Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/native-asan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "SYNFUL_ENABLE_ASAN": "ON",
+        "SYNFUL_BUILD_TESTS": "ON",
+        "SYNFUL_BUILD_CLI": "ON"
+      }
+    },
+    {
+      "name": "wasm-release",
+      "displayName": "WASM Release + SIMD128 (Emscripten + Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/wasm-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "SYNFUL_ENABLE_SIMD128": "ON",
+        "SYNFUL_BUILD_TESTS": "OFF",
+        "SYNFUL_BUILD_CLI": "OFF"
+      }
+    },
+    {
+      "name": "wasm-scalar",
+      "displayName": "WASM Release Scalar Baseline (for SIMD benchmark)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/wasm-scalar",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "SYNFUL_ENABLE_SIMD128": "OFF",
+        "SYNFUL_BUILD_TESTS": "OFF",
+        "SYNFUL_BUILD_CLI": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "native",
+      "configurePreset": "native"
+    },
+    {
+      "name": "native-asan",
+      "configurePreset": "native-asan"
+    },
+    {
+      "name": "wasm-release",
+      "configurePreset": "wasm-release"
+    },
+    {
+      "name": "wasm-scalar",
+      "configurePreset": "wasm-scalar"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "native",
+      "configurePreset": "native",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "native-asan",
+      "configurePreset": "native-asan",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

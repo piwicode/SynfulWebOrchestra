@@ -1,0 +1,21 @@
+# Local toolchains & build artifacts
+.tools/
+build/
+out/
+
+# Web dependencies & build outputs
+web/node_modules/
+web/dist/
+web/public/wasm/
+web/test-results/
+web/playwright-report/
+
+# Generated test outputs
+tests/golden/
+*.wav
+*.log
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
