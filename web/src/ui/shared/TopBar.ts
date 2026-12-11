@@ -37,8 +37,8 @@ export function mountTopBar(
       <div class="topbar-group topbar-right">
         <span id="lbl-engine-status" class="tb-status">Idle</span>
         <nav class="tb-nav">
-          <a href="/" class="tb-link ${opts.activePage === 'classic' ? 'active' : ''}">Classic UI</a>
-          <a href="/modern.html" class="tb-link ${opts.activePage === 'modern' ? 'active' : ''}">Modern UI</a>
+          <a href="./" class="tb-link ${opts.activePage === 'classic' ? 'active' : ''}">Classic UI</a>
+          <a href="./modern.html" class="tb-link ${opts.activePage === 'modern' ? 'active' : ''}">Modern UI</a>
         </nav>
       </div>
     </div>

@@ -62,6 +62,7 @@ function serveSynfulAssetsPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [serveSynfulAssetsPlugin()],
   build: {
     rollupOptions: {

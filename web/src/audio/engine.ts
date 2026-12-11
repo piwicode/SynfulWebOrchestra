@@ -99,12 +99,12 @@ export class SynfulEngine {
     this.state.loadingStatus = 'Fetching Synful WASM engine...';
     this.emit();
 
-    const wasmRes = await fetch('/wasm/synful_wasm.wasm');
+    const wasmRes = await fetch(new URL('wasm/synful_wasm.wasm', document.baseURI));
     if (!wasmRes.ok) throw new Error(`Failed to fetch synful_wasm.wasm (${wasmRes.status})`);
     const wasmBinary = await wasmRes.arrayBuffer();
 
     this.ctx = new AudioContext({ sampleRate: 48000 });
-    await this.ctx.audioWorklet.addModule('/worklet/synful-worklet.js');
+    await this.ctx.audioWorklet.addModule(new URL('worklet/synful-worklet.js', document.baseURI).href);
 
     const readyPromise = new Promise<void>((resolve) => {
       this.readyResolve = resolve;

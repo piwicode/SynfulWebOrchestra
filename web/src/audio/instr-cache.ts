@@ -60,7 +60,7 @@ export async function fetchInstrumentBuffer(
       return cached;
     }
 
-    const res = await fetch(`/instruments/${encodeURIComponent(key)}.isr`);
+    const res = await fetch(new URL(`instruments/${encodeURIComponent(key)}.isr`, document.baseURI));
     if (!res.ok) {
       throw new Error(`Failed to fetch instrument ${key}.isr (${res.status})`);
     }

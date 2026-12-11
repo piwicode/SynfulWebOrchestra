@@ -25,7 +25,7 @@ panel.innerHTML = `
       <button id="cl-all-notes-off" class="classic-mini-btn" style="padding:2px 8px">All Notes Off</button>
       <span class="classic-version">WASM SIMD128 · v2.7.2</span>
     </div>
-    <img src="/assets/synfulControlPanelLogo.png" alt="Synful Orchestra Logo" class="classic-logo-img" />
+    <img src="assets/synfulControlPanelLogo.png" alt="Synful Orchestra Logo" class="classic-logo-img" />
     <div class="classic-mode-row">
       <strong>Mode:</strong>
       <select id="cl-playing-mode"></select>
