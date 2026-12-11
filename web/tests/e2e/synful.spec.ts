@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const ARTIFACT_DIR = process.env.SYNFUL_SCREENSHOT_DIR || 'test-results';
+const ARTIFACT_DIR = (globalThis as any).process?.env?.SYNFUL_SCREENSHOT_DIR || 'test-results';
 
 test.describe('Synful Web Orchestra E2E', () => {
   test('Classic 674x631 UI: WASM AudioWorklet, cello+clarinet auto-load, WebMIDI, lazy load & demo playback', async ({ page }) => {
