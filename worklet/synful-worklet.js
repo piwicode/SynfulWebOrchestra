@@ -17,6 +17,24 @@ const TRACKED_PARAMS = [
   79, 146, 147, 150, 58, // TOGGLES
 ];
 
+// Room/listener are synth-level params: CSynthCore::get_param_min/max only knows
+// TUNE_ORCHESTRA at that level and returns 0 for these, which gives UI controls a
+// 0..0 range. Ranges mirror CSynthCore::set_param clamping (MIN/MAX_ROOM_DIM = 1/99 m).
+// Adding this offset to a param index addresses its MIDI CC assignment
+// (PARAM_IX_MIDI_CC category: 2 * MAX_BASIC_PARAMS). Value: -1 = off, 0-127 = CC,
+// 128 = channel pressure, 129 = aftertouch.
+const MIDI_CC_PARAM_OFFSET = 4096;
+// Fixed (non-GUI-mapped) params whose CC assignment the UI shows.
+const CC_ASSIGNABLE_PARAMS = new Set([67]); // EXPRESSION
+
+const SYNTH_PARAM_RANGES = {
+  138: [1, 99], // ROOM_SIZE_W
+  139: [1, 99], // ROOM_SIZE_L
+  140: [1, 99], // ROOM_SIZE_H
+  141: [-49, 49], // LISTENER_LOC_X (±MAX_ROOM_DIM/2, integer division)
+  142: [1, 99], // LISTENER_LOC_Y
+};
+
 class SynfulWorkletProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -120,7 +138,7 @@ class SynfulWorkletProcessor extends AudioWorkletProcessor {
     const guiFaders = GUI_MAPPED_SLOTS.map((slotIx) => {
       const mappedIx = this.mod._synful_get_param_ix_in_gui_map(slotIx, curProg, curMode);
       if (mappedIx < 0) {
-        return { slotIx, mappedIx: -1, name: '', value: 0, min: 0, max: 1 };
+        return { slotIx, mappedIx: -1, name: '', value: 0, min: 0, max: 1, midiCc: -1 };
       }
       const name = this.readString((p, n) =>
         this.mod._synful_get_param_name(mappedIx, curProg, curMode, p, n)
@@ -132,16 +150,21 @@ class SynfulWorkletProcessor extends AudioWorkletProcessor {
         value: this.mod._synful_get_param(mappedIx, currentChannel),
         min: this.mod._synful_get_param_min(mappedIx),
         max: this.mod._synful_get_param_max(mappedIx),
+        midiCc: Math.round(this.mod._synful_get_param(mappedIx + MIDI_CC_PARAM_OFFSET, currentChannel)),
       };
     });
 
     const params = {};
     for (const pIx of TRACKED_PARAMS) {
+      const range = SYNTH_PARAM_RANGES[pIx];
       params[pIx] = {
         value: this.mod._synful_get_param(pIx, currentChannel),
-        min: this.mod._synful_get_param_min(pIx),
-        max: this.mod._synful_get_param_max(pIx),
+        min: range ? range[0] : this.mod._synful_get_param_min(pIx),
+        max: range ? range[1] : this.mod._synful_get_param_max(pIx),
       };
+      if (CC_ASSIGNABLE_PARAMS.has(pIx)) {
+        params[pIx].midiCc = Math.round(this.mod._synful_get_param(pIx + MIDI_CC_PARAM_OFFSET, currentChannel));
+      }
     }
 
     this.port.postMessage({
