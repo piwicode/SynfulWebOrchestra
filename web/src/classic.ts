@@ -173,28 +173,86 @@ interface FaderRef {
   label: HTMLSpanElement;
   input: HTMLInputElement;
   val: HTMLSpanElement;
-  ccBadge: HTMLSpanElement;
+  ccSelect: HTMLSelectElement | null;
   paramIx: number;
+}
+
+// MIDI CC assignment menu: -1 off, 0-127 CC, 128 channel pressure, 129 aftertouch.
+// Named entries follow the original Synful CC menu (MidiMenu.cpp).
+const CC_NAMES: Record<number, string> = {
+  1: 'mod wheel', 2: 'breath', 4: 'foot', 5: 'port time', 7: 'volume', 8: 'balance',
+  11: 'expression', 65: 'portamento', 66: 'sostenuto', 67: 'soft pedal', 68: 'legato',
+  71: 'timbre', 72: 'release time', 73: 'attack time', 74: 'brightness',
+  102: 'pitch wheel range', 103: 'harmonic tilt', 104: 'release trim', 105: 'susnoise trim',
+  106: 'gain', 107: 'transient trim', 108: 'harmonic parity', 109: 'tune instrument',
+  110: 'tune orchestra', 111: 'release noise level',
+};
+const CC_OPTIONS_HTML = [
+  '<option value="-1">OFF</option>',
+  // "CCnn" first, so the narrow closed menu still shows the number when the name is clipped.
+  ...Array.from({ length: 128 }, (_, cc) =>
+    `<option value="${cc}">CC${cc}${CC_NAMES[cc] ? ` ${CC_NAMES[cc]}` : ''}</option>`),
+  '<option value="128">CHPR channel pressure</option>',
+  '<option value="129">AFT aftertouch</option>',
+].join('');
+
+function ccTooltip(cc: number): string {
+  if (cc < 0) return 'MIDI CC: off';
+  if (cc === 128) return 'MIDI: channel pressure';
+  if (cc === 129) return 'MIDI: aftertouch';
+  return `MIDI CC${cc}${CC_NAMES[cc] ? ` (${CC_NAMES[cc]})` : ''}`;
+}
+
+function ccShortLabel(cc: number): string {
+  if (cc < 0) return 'OFF';
+  if (cc === 128) return 'CHPR';
+  if (cc === 129) return 'AFT';
+  return `CC${cc}`;
+}
+
+// The select is an invisible overlay; the badge underneath shows only the short label,
+// while the opened list shows the full "CCnn name" entries.
+function updateCcBadge(sel: HTMLSelectElement) {
+  const cc = Number(sel.value);
+  const badge = sel.previousElementSibling as HTMLSpanElement;
+  badge.textContent = ccShortLabel(cc);
+  sel.parentElement!.title = ccTooltip(cc);
+}
+
+function showMidiCc(sel: HTMLSelectElement, cc: number | undefined) {
+  if (document.activeElement !== sel) sel.value = String(cc ?? -1);
+  updateCcBadge(sel);
 }
 const faderRefs: FaderRef[] = [];
 
-function createFaderRow(defaultLabel: string, ccText: string, fixedParamIx = -1): FaderRef {
+function createFaderRow(defaultLabel: string, ccText: string | null, fixedParamIx = -1): FaderRef {
   const row = document.createElement('div');
   row.className = 'classic-fader-row';
+  // ccText null → assignable MIDI CC menu; otherwise a static badge (e.g. Tune Orchestra).
+  const ccHtml = ccText === null
+    ? `<span class="classic-fader-cc cc-menu"><span class="cc-menu-label">OFF</span><select aria-label="${defaultLabel} MIDI CC">${CC_OPTIONS_HTML}</select></span>`
+    : `<span class="classic-fader-cc">${ccText}</span>`;
   row.innerHTML = `
     <span class="classic-fader-val">0.00</span>
     <input type="range" class="classic-fader-slider" min="0" max="1" step="0.01" value="0.5" aria-label="${defaultLabel}" />
-    <span class="classic-fader-cc">${ccText}</span>
+    ${ccHtml}
     <span class="classic-fader-label">${defaultLabel}</span>
   `;
   const ref: FaderRef = {
     row,
     val: row.querySelector('.classic-fader-val') as HTMLSpanElement,
     input: row.querySelector('input') as HTMLInputElement,
-    ccBadge: row.querySelector('.classic-fader-cc') as HTMLSpanElement,
+    ccSelect: row.querySelector('.cc-menu select') as HTMLSelectElement | null,
     label: row.querySelector('.classic-fader-label') as HTMLSpanElement,
     paramIx: fixedParamIx,
   };
+  ref.ccSelect?.addEventListener('change', () => {
+    if (ref.paramIx >= 0) {
+      const cc = Number(ref.ccSelect!.value);
+      engine.setParamMidiCc(ref.paramIx, cc);
+      updateCcBadge(ref.ccSelect!);
+    }
+  });
   ref.input.addEventListener('input', () => {
     const v = Number(ref.input.value);
     ref.val.textContent = v.toFixed(2);
@@ -206,19 +264,19 @@ function createFaderRow(defaultLabel: string, ccText: string, fixedParamIx = -1)
   return ref;
 }
 
-const faderSlotOrder: Array<{ kind: 'mapped' | 'fixed'; idx: number; label: string; cc: string }> = [
-  { kind: 'mapped', idx: 0, label: 'Mapped 1', cc: 'OFF' },
-  { kind: 'fixed', idx: ParamIx.EXPRESSION, label: 'Expression', cc: 'CC11' },
-  { kind: 'mapped', idx: 1, label: 'Mapped 2', cc: 'OFF' },
-  { kind: 'mapped', idx: 5, label: 'Mapped 6', cc: 'OFF' },
-  { kind: 'mapped', idx: 2, label: 'Mapped 3', cc: 'OFF' },
-  { kind: 'mapped', idx: 6, label: 'Mapped 7', cc: 'OFF' },
-  { kind: 'mapped', idx: 3, label: 'Mapped 4', cc: 'OFF' },
-  { kind: 'mapped', idx: 7, label: 'Mapped 8', cc: 'OFF' },
-  { kind: 'mapped', idx: 4, label: 'Mapped 5', cc: 'OFF' },
-  { kind: 'mapped', idx: 8, label: 'Mapped 9', cc: 'OFF' },
+const faderSlotOrder: Array<{ kind: 'mapped' | 'fixed'; idx: number; label: string; cc: string | null }> = [
+  { kind: 'mapped', idx: 0, label: 'Mapped 1', cc: null },
+  { kind: 'fixed', idx: ParamIx.EXPRESSION, label: 'Expression', cc: null },
+  { kind: 'mapped', idx: 1, label: 'Mapped 2', cc: null },
+  { kind: 'mapped', idx: 5, label: 'Mapped 6', cc: null },
+  { kind: 'mapped', idx: 2, label: 'Mapped 3', cc: null },
+  { kind: 'mapped', idx: 6, label: 'Mapped 7', cc: null },
+  { kind: 'mapped', idx: 3, label: 'Mapped 4', cc: null },
+  { kind: 'mapped', idx: 7, label: 'Mapped 8', cc: null },
+  { kind: 'mapped', idx: 4, label: 'Mapped 5', cc: null },
+  { kind: 'mapped', idx: 8, label: 'Mapped 9', cc: null },
   { kind: 'fixed', idx: ParamIx.TUNE_ORCHESTRA, label: 'Tune Orchestra', cc: '440' },
-  { kind: 'mapped', idx: 9, label: 'Mapped 10', cc: 'OFF' },
+  { kind: 'mapped', idx: 9, label: 'Mapped 10', cc: null },
 ];
 
 for (const slot of faderSlotOrder) {
@@ -353,6 +411,7 @@ function render(snap: SynfulSnapshot) {
         ref.input.step = String((p.max - p.min) / 200 || 0.01);
         ref.input.value = String(p.value);
         ref.val.textContent = p.value.toFixed(2);
+        if (ref.ccSelect) showMidiCc(ref.ccSelect, p.midiCc);
       }
     } else {
       const gf = snap.guiFaders[slot.idx];
@@ -365,8 +424,18 @@ function render(snap: SynfulSnapshot) {
         ref.input.step = String((gf.max - gf.min) / 200 || 0.01);
         ref.input.value = String(gf.value);
         ref.val.textContent = gf.value.toFixed(2);
+        if (ref.ccSelect) {
+          ref.ccSelect.disabled = false;
+          ref.ccSelect.parentElement!.classList.remove('disabled');
+          showMidiCc(ref.ccSelect, gf.midiCc);
+        }
       } else {
         ref.paramIx = -1;
+        if (ref.ccSelect) {
+          ref.ccSelect.disabled = true;
+          ref.ccSelect.parentElement!.classList.add('disabled');
+          showMidiCc(ref.ccSelect, -1);
+        }
         ref.row.classList.add('disabled');
         ref.label.textContent = '';
         ref.val.textContent = '—';

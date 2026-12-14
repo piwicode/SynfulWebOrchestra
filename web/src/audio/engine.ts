@@ -23,12 +23,16 @@ export interface GuiFaderState {
   value: number;
   min: number;
   max: number;
+  /** MIDI CC assigned to the mapped param: -1 off, 0-127 CC, 128 channel pressure, 129 aftertouch. */
+  midiCc: number;
 }
 
 export interface ParamValueState {
   value: number;
   min: number;
   max: number;
+  /** Present for CC-assignable params; same encoding as GuiFaderState.midiCc. */
+  midiCc?: number;
 }
 
 export interface SynfulSnapshot {
@@ -315,6 +319,12 @@ export class SynfulEngine {
         if (f.mappedIx === paramIx) f.value = value;
       }
     }
+  }
+
+  /** Assign a MIDI CC (-1 off, 0-127, 128 channel pressure, 129 aftertouch) to a param. */
+  setParamMidiCc(paramIx: number, midiCc: number, chanIx = this.state.currentChannel) {
+    // 4096 = PARAM_IX_MIDI_CC category offset in the Synful param index space.
+    this.setParam(paramIx + 4096, midiCc, chanIx, true);
   }
 
   setKeyswitchStart(value: number) {
