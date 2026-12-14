@@ -151,14 +151,51 @@ export const DEMO_MIDIS: DemoMidiInfo[] = [
     id: 'rite',
     label: 'Rite of Spring',
     url: 'examples/midi/Rite of Spring.mid',
-    defaultChannelPrograms: { 0: 'bassoon', 1: 'horn', 2: 'clarinet', 3: 'flute' },
-    requiredIsrs: ['bassoon', 'horn', 'hornb', 'clarinet', 'flute', 'oboe', 'enghorn', 'violin', 'viola', 'cello', 'bass'],
+    // Tracks 1-16 → channels 1-16 (first Synful instance in the original Cubase session).
+    // Tracks 17-19 (Horn 1, Horns 2-8, Contrabass) reuse channels 1-3: the original
+    // routed them to a second Synful instance, which this single 16-channel engine lacks.
+    defaultChannelPrograms: {
+      0: 'flute', // Piccolo
+      1: 'flute', // Flute 1
+      2: 'flute', // Flute 2
+      3: 'flute', // Flute 3
+      4: 'flute', // Alto Flute
+      5: 'oboe', // Oboe 1
+      6: 'oboe', // Oboe 2
+      7: 'enghorn', // Cor anglais
+      8: 'clarinet', // Piccolo Clarinet
+      9: 'clarinet', // Clarinet 1
+      10: 'clarinet', // Clarinets 2-3
+      11: 'clarinet', // Bass Clarinets 1-2
+      12: 'bassoon', // Bassoon 1
+      13: 'bassoon', // Bassoon 2
+      14: 'bassoon', // Bassoon 3
+      15: 'bassoon', // Contrabassoons 1-2
+    },
+    requiredIsrs: ['flute', 'oboe', 'enghorn', 'clarinet', 'bassoon'],
   },
   {
     id: 'tristan',
     label: 'Tristan',
     url: 'examples/midi/Tristan.mid',
-    defaultChannelPrograms: { 0: 'cello', 1: 'oboe', 2: 'enghorn', 3: 'clarinet', 4: 'bassoon', 5: 'horn' },
-    requiredIsrs: ['cello', 'oboe', 'enghorn', 'clarinet', 'bassoon', 'horn', 'hornb', 'violin', 'viola', 'bass', 'flute'],
+    defaultChannelPrograms: {
+      0: 'flute', // Flutes 1-2
+      1: 'oboe', // Oboes 1-2
+      2: 'clarinet', // Clarinets 1-2
+      3: 'enghorn', // English Horn
+      4: 'horn', // Horns 1-2
+      5: 'horn', // Horns 3-4
+      6: 'bassoon', // Bassoons 1-2
+      7: 'bassoon', // Bassoon 3
+      8: 'clarinet', // Bass Clarinet
+      9: 'trombone', // Trombones 1-2
+      10: 'trombone', // Trombone 3
+      11: 'violins1', // 1st Violins
+      12: 'violins2', // 2nd Violins
+      13: 'violas', // Violas
+      14: 'cellos', // Cellos
+      15: 'basses', // Basses
+    },
+    requiredIsrs: ['flute', 'oboe', 'clarinet', 'enghorn', 'horn', 'hornb', 'bassoon', 'trombone', 'violin', 'viola', 'cello', 'bass'],
   },
 ];
