@@ -1,6 +1,6 @@
 # Synful Web Orchestra
 
-A **WebAssembly + SIMD128 + WebAudio (`AudioWorklet`) + WebMIDI** port of **Synful Orchestra** by Eric Lindemann, running directly in modern web browsers with zero edits to the upstream `SynfulOrchestra` submodule.
+A **WebAssembly + SIMD128 + WebAudio (`AudioWorklet`) + WebMIDI** port of [**Synful Orchestra**](https://www.synful.com) by Eric Lindemann, running directly in modern web browsers with zero edits to the upstream `SynfulOrchestra` submodule.
 
 ## Features
 - **Single-Threaded WASM + SIMD128 (`AudioWorklet`):** 1.2 MB `.wasm` engine running >170× faster than real-time on orchestral quartets with bit-exact parity (`SNR = ∞ dB`) against the native C++ build.
@@ -36,5 +36,5 @@ cd web && npm install && npm run dev
 
 ## License & Attribution
 - **Synful Web Orchestra** (this repository and the compiled WASM build linking FFTW 3.3.10) is released under the **GNU General Public License v3.0 or later** ([LICENSE](LICENSE)).
-- **Synful Orchestra** DSP engine, instrument `.isr` files, MIDI examples, and logo are created by **Eric Lindemann** (`EricLindemann01/SynfulOrchestra`) and used with his explicit open permission.
+- **Synful Orchestra** DSP engine, instrument `.isr` files, MIDI examples, and logo are created by **Eric Lindemann** ([synful.com](https://www.synful.com), [`EricLindemann01/SynfulOrchestra`](https://github.com/EricLindemann01/SynfulOrchestra)) and used with his explicit open permission.
 - **FFTW 3.3.10** is licensed under GPLv2+.
