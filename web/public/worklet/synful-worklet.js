@@ -17,6 +17,17 @@ const TRACKED_PARAMS = [
   79, 146, 147, 150, 58, // TOGGLES
 ];
 
+// Room/listener are synth-level params: CSynthCore::get_param_min/max only knows
+// TUNE_ORCHESTRA at that level and returns 0 for these, which gives UI controls a
+// 0..0 range. Ranges mirror CSynthCore::set_param clamping (MIN/MAX_ROOM_DIM = 1/99 m).
+const SYNTH_PARAM_RANGES = {
+  138: [1, 99], // ROOM_SIZE_W
+  139: [1, 99], // ROOM_SIZE_L
+  140: [1, 99], // ROOM_SIZE_H
+  141: [-49, 49], // LISTENER_LOC_X (±MAX_ROOM_DIM/2, integer division)
+  142: [1, 99], // LISTENER_LOC_Y
+};
+
 class SynfulWorkletProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -137,10 +148,11 @@ class SynfulWorkletProcessor extends AudioWorkletProcessor {
 
     const params = {};
     for (const pIx of TRACKED_PARAMS) {
+      const range = SYNTH_PARAM_RANGES[pIx];
       params[pIx] = {
         value: this.mod._synful_get_param(pIx, currentChannel),
-        min: this.mod._synful_get_param_min(pIx),
-        max: this.mod._synful_get_param_max(pIx),
+        min: range ? range[0] : this.mod._synful_get_param_min(pIx),
+        max: range ? range[1] : this.mod._synful_get_param_max(pIx),
       };
     }
 

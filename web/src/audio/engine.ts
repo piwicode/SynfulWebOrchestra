@@ -305,6 +305,16 @@ export class SynfulEngine {
 
   setParam(paramIx: number, value: number, chanIx = this.state.currentChannel, sync = false) {
     this.workletNode?.port.postMessage({ type: 'setParam', paramIx, value, chanIx, sync });
+    // Keep the cached snapshot in step: without sync the worklet sends no new state,
+    // and any other emit (e.g. MIDI LED updates) would re-render controls from the
+    // old value and snap them back.
+    if (chanIx < 0 || chanIx === this.state.currentChannel) {
+      const p = this.state.params[paramIx];
+      if (p) p.value = p.max > p.min ? Math.min(p.max, Math.max(p.min, value)) : value;
+      for (const f of this.state.guiFaders) {
+        if (f.mappedIx === paramIx) f.value = value;
+      }
+    }
   }
 
   setKeyswitchStart(value: number) {
