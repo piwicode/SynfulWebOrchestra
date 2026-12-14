@@ -24,6 +24,7 @@ body {
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 12px;
 }
@@ -32,10 +33,6 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.topbar-right {
-  margin-left: auto;
 }
 
 .tb-btn {
@@ -73,9 +70,14 @@ body {
   border-color: #2aa35c;
 }
 
-.tb-file-btn {
-  display: inline-flex;
-  align-items: center;
+
+.tb-btn.playing {
+  background: #8a2b2b;
+  border-color: #b04040;
+}
+
+.tb-btn.playing:hover:not(:disabled) {
+  background: #a33333;
 }
 
 .tb-select {
@@ -106,11 +108,6 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.tb-status {
-  font-size: 11px;
-  color: #9bb0cc;
 }
 
 .tb-meter {
@@ -154,27 +151,6 @@ body {
   background-size: 100% 18px;
   background-position: bottom;
   transition: height 0.05s linear;
-}
-
-.tb-nav {
-  display: flex;
-  background: #11151b;
-  border: 1px solid #2f3848;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.tb-link {
-  color: #a4b2c7;
-  text-decoration: none;
-  font-size: 12px;
-  padding: 5px 10px;
-}
-
-.tb-link.active {
-  background: #2e6bd4;
-  color: #fff;
-  font-weight: 600;
 }
 
 /* Shared Virtual Keyboard */

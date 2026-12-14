@@ -134,18 +134,42 @@ export interface DemoMidiInfo {
 
 export const DEMO_MIDIS: DemoMidiInfo[] = [
   {
-    id: 'horn-demo',
-    label: 'Horn Demo',
-    url: 'examples/midi/Horn Demo.mid',
-    defaultChannelPrograms: { 0: 'horn' },
-    requiredIsrs: ['horn', 'hornb', 'flute'],
-  },
-  {
     id: 'beethoven',
     label: 'Beethoven Quartet',
     url: 'examples/midi/Beethoven Quartet.mid',
     defaultChannelPrograms: { 0: 'violin', 1: 'violin', 2: 'viola', 3: 'cello' },
     requiredIsrs: ['violin', 'viola', 'cello', 'flute'],
+  },
+  {
+    id: 'tristan',
+    label: 'Tristan',
+    url: 'examples/midi/Tristan.mid',
+    defaultChannelPrograms: {
+      0: 'flute', // Flutes 1-2
+      1: 'oboe', // Oboes 1-2
+      2: 'clarinet', // Clarinets 1-2
+      3: 'enghorn', // English Horn
+      4: 'horn', // Horns 1-2
+      5: 'horn', // Horns 3-4
+      6: 'bassoon', // Bassoons 1-2
+      7: 'bassoon', // Bassoon 3
+      8: 'clarinet', // Bass Clarinet
+      9: 'trombone', // Trombones 1-2
+      10: 'trombone', // Trombone 3
+      11: 'violins1', // 1st Violins
+      12: 'violins2', // 2nd Violins
+      13: 'violas', // Violas
+      14: 'cellos', // Cellos
+      15: 'basses', // Basses
+    },
+    requiredIsrs: ['flute', 'oboe', 'clarinet', 'enghorn', 'horn', 'hornb', 'bassoon', 'trombone', 'violin', 'viola', 'cello', 'bass'],
+  },
+  {
+    id: 'horn-demo',
+    label: 'Horn Demo',
+    url: 'examples/midi/Horn Demo.mid',
+    defaultChannelPrograms: { 0: 'horn' },
+    requiredIsrs: ['horn', 'hornb', 'flute'],
   },
   {
     id: 'rite',
@@ -173,29 +197,5 @@ export const DEMO_MIDIS: DemoMidiInfo[] = [
       15: 'bassoon', // Contrabassoons 1-2
     },
     requiredIsrs: ['flute', 'oboe', 'enghorn', 'clarinet', 'bassoon'],
-  },
-  {
-    id: 'tristan',
-    label: 'Tristan',
-    url: 'examples/midi/Tristan.mid',
-    defaultChannelPrograms: {
-      0: 'flute', // Flutes 1-2
-      1: 'oboe', // Oboes 1-2
-      2: 'clarinet', // Clarinets 1-2
-      3: 'enghorn', // English Horn
-      4: 'horn', // Horns 1-2
-      5: 'horn', // Horns 3-4
-      6: 'bassoon', // Bassoons 1-2
-      7: 'bassoon', // Bassoon 3
-      8: 'clarinet', // Bass Clarinet
-      9: 'trombone', // Trombones 1-2
-      10: 'trombone', // Trombone 3
-      11: 'violins1', // 1st Violins
-      12: 'violins2', // 2nd Violins
-      13: 'violas', // Violas
-      14: 'cellos', // Cellos
-      15: 'basses', // Basses
-    },
-    requiredIsrs: ['flute', 'oboe', 'clarinet', 'enghorn', 'horn', 'hornb', 'bassoon', 'trombone', 'violin', 'viola', 'cello', 'bass'],
   },
 ];

@@ -15,7 +15,7 @@ const midiPlayer = new MidiFilePlayer(engine);
 (window as any).__synfulMidiPlayer = midiPlayer;
 
 const topbarEl = document.getElementById('topbar')!;
-mountTopBar(topbarEl, engine, webMidi, midiPlayer, { activePage: 'classic' });
+mountTopBar(topbarEl, engine, webMidi, midiPlayer);
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 function midiToNoteName(n: number): string {

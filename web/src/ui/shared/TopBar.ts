@@ -3,16 +3,15 @@ import { DEMO_MIDIS } from '../../audio/params';
 import type { MidiFilePlayer } from '../../midi/midi-player';
 import type { WebMIDIController } from '../../midi/webmidi';
 
-export interface TopBarOptions {
-  activePage: 'classic' | 'modern';
-}
+// Special entries of the demo menu: the "Load .mid file…" action and the last loaded file.
+const LOAD_FILE_VALUE = '__load';
+const LOADED_FILE_VALUE = '__file';
 
 export function mountTopBar(
   container: HTMLElement,
   engine: SynfulEngine,
   webMidi: WebMIDIController,
-  midiPlayer: MidiFilePlayer,
-  opts: TopBarOptions
+  midiPlayer: MidiFilePlayer
 ) {
   container.innerHTML = `
     <div class="topbar-inner">
@@ -32,17 +31,10 @@ export function mountTopBar(
       <div class="topbar-group">
         <select id="sel-demo-midi" class="tb-select">
           ${DEMO_MIDIS.map((d) => `<option value="${d.id}">${d.label}</option>`).join('')}
+          <option value="${LOAD_FILE_VALUE}">Load .mid file…</option>
         </select>
+        <input id="inp-midi-file" type="file" accept=".mid,.midi" hidden />
         <button id="btn-play-demo" class="tb-btn">Play Demo</button>
-        <button id="btn-stop-demo" class="tb-btn">Stop</button>
-        <label class="tb-btn tb-file-btn">Load .mid<input id="inp-midi-file" type="file" accept=".mid,.midi" hidden /></label>
-      </div>
-      <div class="topbar-group topbar-right">
-        <span id="lbl-engine-status" class="tb-status">Idle</span>
-        <nav class="tb-nav">
-          <a href="./" class="tb-link ${opts.activePage === 'classic' ? 'active' : ''}">Classic UI</a>
-          <a href="./modern.html" class="tb-link ${opts.activePage === 'modern' ? 'active' : ''}">Modern UI</a>
-        </nav>
       </div>
     </div>
   `;
@@ -52,9 +44,7 @@ export function mountTopBar(
   const lblMidi = container.querySelector('#lbl-midi-status') as HTMLSpanElement;
   const selDemo = container.querySelector('#sel-demo-midi') as HTMLSelectElement;
   const btnPlay = container.querySelector('#btn-play-demo') as HTMLButtonElement;
-  const btnStop = container.querySelector('#btn-stop-demo') as HTMLButtonElement;
   const inpFile = container.querySelector('#inp-midi-file') as HTMLInputElement;
-  const lblStatus = container.querySelector('#lbl-engine-status') as HTMLSpanElement;
   const meterFill = container.querySelector('#tb-meter-fill') as HTMLDivElement;
   const exprFills = Array.from(container.querySelectorAll<HTMLDivElement>('.tb-expr-fill'));
   const exprShown = new Int16Array(16).fill(-1);
@@ -70,7 +60,7 @@ export function mountTopBar(
     } catch (err) {
       btnStart.disabled = false;
       btnStart.textContent = 'Retry Audio';
-      lblStatus.textContent = String(err);
+      btnStart.title = String(err);
     }
   });
 
@@ -78,42 +68,87 @@ export function mountTopBar(
     webMidi.setSelectedDevice(selMidi.value);
   });
 
-  btnPlay.addEventListener('click', async () => {
-    const demo = DEMO_MIDIS.find((d) => d.id === selDemo.value) ?? DEMO_MIDIS[0];
+  let loadedFile: { name: string; bytes: Uint8Array } | null = null;
+  let prevDemoValue = selDemo.value;
+
+  // One button toggles playback: "Play Demo" → "Loading..." → "Stop" while playing.
+  let playing = false;
+  let loading = false;
+  const showPlaying = (isPlaying: boolean) => {
+    playing = isPlaying;
+    btnPlay.disabled = false;
+    btnPlay.textContent = isPlaying ? 'Stop' : 'Play Demo';
+    btnPlay.classList.toggle('playing', isPlaying);
+  };
+
+  const play = async () => {
+    loading = true;
     btnPlay.disabled = true;
     btnPlay.textContent = 'Loading...';
+    btnPlay.title = '';
     try {
-      await midiPlayer.playDemo(demo);
+      if (selDemo.value === LOADED_FILE_VALUE && loadedFile) {
+        await midiPlayer.playBuffer(loadedFile.bytes, loadedFile.name);
+      } else {
+        const demo = DEMO_MIDIS.find((d) => d.id === selDemo.value) ?? DEMO_MIDIS[0];
+        await midiPlayer.playDemo(demo);
+      }
       btnStart.textContent = 'Audio Running';
       btnStart.classList.add('running');
       btnStart.disabled = true;
-      btnPlay.textContent = 'Playing...';
+      showPlaying(true);
     } catch (err) {
-      btnPlay.disabled = false;
-      btnPlay.textContent = 'Play Demo';
-      lblStatus.textContent = String(err);
+      showPlaying(false);
+      btnPlay.title = String(err);
+    } finally {
+      loading = false;
     }
-  });
+  };
 
-  btnStop.addEventListener('click', () => {
+  const stop = () => {
     midiPlayer.stop();
     engine.allNotesOff();
+  };
+
+  btnPlay.addEventListener('click', () => {
+    if (playing) stop();
+    else void play();
+  });
+
+  selDemo.addEventListener('change', () => {
+    if (selDemo.value === LOAD_FILE_VALUE) {
+      // An action, not a selection: keep the current entry and open the file picker.
+      selDemo.value = prevDemoValue;
+      inpFile.click();
+    } else {
+      prevDemoValue = selDemo.value;
+      // Switching demos while one plays starts the newly selected one (play() stops the old).
+      if (playing) void play();
+    }
   });
 
   inpFile.addEventListener('change', async () => {
     const file = inpFile.files?.[0];
+    inpFile.value = ''; // allow picking the same file again
     if (!file) return;
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    await midiPlayer.playBuffer(bytes, file.name);
+    loadedFile = { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
+    let opt = selDemo.querySelector<HTMLOptionElement>(`option[value="${LOADED_FILE_VALUE}"]`);
+    if (!opt) {
+      opt = document.createElement('option');
+      opt.value = LOADED_FILE_VALUE;
+      selDemo.insertBefore(opt, selDemo.querySelector(`option[value="${LOAD_FILE_VALUE}"]`));
+    }
+    opt.textContent = file.name;
+    selDemo.value = prevDemoValue = LOADED_FILE_VALUE;
+    await play();
   });
 
-  midiPlayer.setListener((playing) => {
-    btnPlay.disabled = playing;
-    btnPlay.textContent = playing ? 'Playing...' : 'Play Demo';
+  midiPlayer.setListener((isPlaying) => {
+    // Ignore the player's own stop() at the start of loading, and the 100 Hz progress ticks.
+    if (!loading && isPlaying !== playing) showPlaying(isPlaying);
   });
 
   engine.subscribe((snap) => {
-    lblStatus.textContent = snap.loadingStatus;
     if (snap.audioStarted) {
       btnStart.textContent = 'Audio Running';
       btnStart.classList.add('running');

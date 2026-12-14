@@ -7,9 +7,7 @@ A **WebAssembly + SIMD128 + WebAudio (`AudioWorklet`) + WebMIDI** port of [**Syn
 - **WebMIDI Integration:** Plug in any MIDI controller (or bandoneon/wind controller) with Expression (CC11), Mod Wheel (CC1), Sustain (CC64), Pitch Bend, and Program Change support.
 - **Lazy Instrument Streaming + IndexedDB Cache:** Auto-loads `cello.isr` + `clarinet.isr` (~7.7 MB) on startup and fetches any of the other 39 `.isr` instruments on demand.
 - **Built-in Demo MIDI Player:** Play the included orchestral demos (`Horn Demo`, `Beethoven Quartet`, `Rite of Spring`, `Tristan`) or load any local `.mid` file.
-- **Dual UI Pages:**
-  - **Classic Control Panel (`/`):** Faithful 674×631 recreation of the original Synful Orchestra interface.
-  - **Modern Studio UI (`/modern.html`):** Responsive dark studio layout with a 16-channel rack, 2D Acoustic Stage spatial pad, and instrument cache panel.
+- **Classic Control Panel:** Faithful 674×631 recreation of the original Synful Orchestra interface.
 
 ## Building Locally
 

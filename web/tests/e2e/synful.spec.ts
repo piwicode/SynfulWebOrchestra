@@ -87,9 +87,9 @@ test.describe('Synful Web Orchestra E2E', () => {
     // Capture screenshot of Classic UI
     await page.screenshot({ path: `${ARTIFACT_DIR}/classic-ui.png`, fullPage: false });
 
-    // Play Horn Demo and verify audible audio
+    // Play the default demo (Beethoven Quartet) and verify audible audio
     await page.click('#btn-play-demo');
-    await expect(page.locator('#btn-play-demo')).toHaveText('Playing...', { timeout: 20_000 });
+    await expect(page.locator('#btn-play-demo')).toHaveText('Stop', { timeout: 20_000 });
     const peakRmsDemo = await page.evaluate(async () => {
       const eng = (window as any).__synfulEngine;
       let maxRms = 0;
@@ -100,41 +100,9 @@ test.describe('Synful Web Orchestra E2E', () => {
       return maxRms;
     });
     expect(peakRmsDemo).toBeGreaterThan(0.001);
-    await page.click('#btn-stop-demo');
+    await page.click('#btn-play-demo'); // now acts as Stop
+    await expect(page.locator('#btn-play-demo')).toHaveText('Play Demo');
 
-    expect(errors).toEqual([]);
-  });
-
-  test('Modern Studio UI (/modern.html): renders 2D stage, plays keyboard, captures screenshot', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
-    });
-
-    await page.goto('/modern.html');
-    await expect(page.locator('#mod-stage-svg')).toBeVisible();
-    await expect(page.locator('#mod-chan-list .mod-chan-row')).toHaveCount(16);
-
-    await page.click('#btn-start-audio');
-    await expect(page.locator('#btn-start-audio')).toHaveText('Audio Running', { timeout: 20_000 });
-
-    // Play C4 on virtual keyboard and check live RMS
-    const c4Key = page.locator('#mod-keyboard button[data-note="60"]');
-    await c4Key.dispatchEvent('pointerdown');
-    const peakRms = await page.evaluate(async () => {
-      const eng = (window as any).__synfulEngine;
-      let maxRms = 0;
-      for (let i = 0; i < 20; i++) {
-        await new Promise((r) => setTimeout(r, 40));
-        maxRms = Math.max(maxRms, eng.getRmsLevel());
-      }
-      return maxRms;
-    });
-    await c4Key.dispatchEvent('pointerup');
-    expect(peakRms).toBeGreaterThan(0.001);
-
-    await page.screenshot({ path: `${ARTIFACT_DIR}/modern-ui.png`, fullPage: false });
     expect(errors).toEqual([]);
   });
 });
