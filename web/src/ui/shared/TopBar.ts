@@ -25,6 +25,9 @@ export function mountTopBar(
           <select id="sel-midi-in" class="tb-select"><option value="all">All WebMIDI Devices</option></select>
         </label>
         <span id="lbl-midi-status" class="tb-badge">WebMIDI...</span>
+        <div class="tb-expr" title="CC11 Expression per MIDI channel (1–16)">
+          ${Array.from({ length: 16 }, () => '<div class="tb-expr-bar"><div class="tb-expr-fill"></div></div>').join('')}
+        </div>
       </div>
       <div class="topbar-group">
         <select id="sel-demo-midi" class="tb-select">
@@ -53,6 +56,8 @@ export function mountTopBar(
   const inpFile = container.querySelector('#inp-midi-file') as HTMLInputElement;
   const lblStatus = container.querySelector('#lbl-engine-status') as HTMLSpanElement;
   const meterFill = container.querySelector('#tb-meter-fill') as HTMLDivElement;
+  const exprFills = Array.from(container.querySelectorAll<HTMLDivElement>('.tb-expr-fill'));
+  const exprShown = new Int16Array(16).fill(-1);
 
   btnStart.addEventListener('click', async () => {
     btnStart.disabled = true;
@@ -129,6 +134,13 @@ export function mountTopBar(
     const rms = engine.getRmsLevel();
     const pct = Math.min(100, Math.round(Math.sqrt(rms) * 260));
     meterFill.style.width = `${pct}%`;
+    for (let ch = 0; ch < 16; ch++) {
+      const v = engine.expression[ch];
+      if (v !== exprShown[ch]) {
+        exprShown[ch] = v;
+        exprFills[ch].style.height = `${Math.round((v / 127) * 100)}%`;
+      }
+    }
     requestAnimationFrame(updateMeter);
   };
   requestAnimationFrame(updateMeter);

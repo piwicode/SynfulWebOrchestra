@@ -85,20 +85,16 @@ export class WebMIDIController {
     if (!data || data.length === 0) return;
     if (data[0] === 0xf0) {
       this.engine.sendSysex(data);
-      this.lastEvent = `SysEx (${data.length} bytes)`;
     } else {
       const status = data[0];
       const d1 = data[1] ?? 0;
       const d2 = data[2] ?? 0;
       this.engine.sendMidi(status, d1, d2, 0);
-      const ch = (status & 0x0f) + 1;
-      const type = status & 0xf0;
-      if (type === 0x90 && d2 > 0) this.lastEvent = `Ch${ch} NoteOn ${d1} vel ${d2}`;
-      else if (type === 0x80 || (type === 0x90 && d2 === 0)) this.lastEvent = `Ch${ch} NoteOff ${d1}`;
-      else if (type === 0xb0) this.lastEvent = `Ch${ch} CC${d1}=${d2}`;
-      else if (type === 0xe0) this.lastEvent = `Ch${ch} PitchBend`;
-      else if (type === 0xc0) this.lastEvent = `Ch${ch} Prog ${d1}`;
     }
+    // High-rate controller traffic (CC, pitch bend, aftertouch) is shown by the
+    // expression meter instead of text; only refresh the badge on first input.
+    if (this.lastEvent === 'MIDI input active') return;
+    this.lastEvent = 'MIDI input active';
     this.emit();
   }
 }

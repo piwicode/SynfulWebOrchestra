@@ -53,6 +53,8 @@ export class SynfulEngine {
   private workletNode: AudioWorkletNode | null = null;
   private analyser: AnalyserNode | null = null;
   private timeDomainBuf = new Float32Array(256);
+  /** Last CC11 (Expression) value per MIDI channel, 0..127. Read by the UI meter. */
+  public readonly expression = new Uint8Array(16);
   private listeners = new Set<Listener>();
   private instrPromises = new Map<string, Promise<boolean>>();
   private instrResolvers = new Map<string, (ok: boolean) => void>();
@@ -256,6 +258,9 @@ export class SynfulEngine {
       data2: data2 & 0x7f,
       deltaFrames,
     });
+    if ((status & 0xf0) === 0xb0 && (data1 & 0x7f) === 11) {
+      this.expression[status & 0x0f] = data2 & 0x7f;
+    }
     // Auto lazy-load on MIDI Program Change
     if ((status & 0xf0) === 0xc0) {
       const prog = this.state.programs.find((p) => p.patch === (data1 & 0x7f));
